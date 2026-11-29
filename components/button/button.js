@@ -4,8 +4,6 @@ import styles from './button.module.css';
 import LocalLink from '../local-link/local-link';
 import ExternalLink from '../external-link/external-link';
 
-// Pill-shaped button. `variant` is "light" (white, ink shadow) or "dark"
-// (ink, mint shadow); `size="small"` is the 40px back pill.
 export default function Button({
     href,
     label,

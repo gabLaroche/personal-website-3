@@ -3,7 +3,6 @@ import classnames from 'classnames';
 import Svg from '../svg/svg';
 import styles from './highlight.module.css';
 
-// A word with the mint squiggle under it, optionally in the accent colour.
 export default function Highlight({ children, accent = false }) {
     return (
         <span className={classnames(styles.highlight, accent && styles.accent)}>
@@ -13,7 +12,6 @@ export default function Highlight({ children, accent = false }) {
     );
 }
 
-// Puts the squiggle under the last word of a plain-text title.
 export function HighlightLastWord({ text = '' }) {
     const trimmed = text.trim();
     const index = trimmed.lastIndexOf(' ');

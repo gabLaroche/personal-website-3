@@ -5,7 +5,6 @@ import Pill from '../../components/pill/pill';
 import ProjectCard from '../../components/project-card/project-card';
 import { HighlightLastWord } from '../../components/highlight/highlight';
 import { getPage, getAllEntries, getProjects } from '../../lib/api';
-import { getCopy } from '../../lib/copy';
 import { PALE_COLOURS, pick } from '../../lib/design';
 import { redirectDefaultLocale } from '../../lib/redirect-default-locale';
 import { cachePage } from '../../lib/cache';
@@ -14,12 +13,10 @@ import styles from '../../styles/Projects.module.css';
 const skillSlugs = project => project?.fields?.stack?.map(skill => skill?.fields?.slug) || [];
 const readFilter = query => (typeof query === 'string' && query !== '' ? query.split(',')[0] : null);
 
-export default function ProjectsPage({ content, projects, skills, locale, initialFilter }) {
+export default function ProjectsPage({ content, projects, skills, initialFilter }) {
     const router = useRouter();
-    const copy = getCopy(locale).projects;
     const [filter, setFilter] = useState(initialFilter);
 
-    // `?filter=slug` (from the skill pills on the home page) preselects a skill.
     useEffect(() => {
         setFilter(readFilter(router.query.filter));
     }, [router.query.filter]);
@@ -33,26 +30,26 @@ export default function ProjectsPage({ content, projects, skills, locale, initia
         );
     };
 
-    // Only offer skills that at least one project uses.
     const usedSkills = skills.filter(skill => projects.some(project => skillSlugs(project).includes(skill.fields.slug)));
     const visibleProjects = filter ? projects.filter(project => skillSlugs(project).includes(filter)) : projects;
     const count = visibleProjects.length;
-    const resultsText = count === 0 ? copy.empty : (count === 1 ? copy.countOne : copy.countOther).replace('{count}', count);
+    const resultsText = count === 0
+        ? content.emptyFilterMessage
+        : (count === 1 ? content.resultCountOne : content.resultCountOther)?.replace('{count}', count);
 
     return (
         <Layout layout={content.layout} config={content.meta}>
             <div className={styles.page}>
                 <div className={styles.intro}>
                     <h1 className={styles.title}><HighlightLastWord text={content.title} /></h1>
-                    <p className={styles.lead}>{copy.intro}</p>
+                    {content.intro && <p className={styles.lead}>{content.intro}</p>}
                 </div>
 
-                {/* Announces the new number of results when the filter changes. */}
                 <p className="visually-hidden" role="status">{resultsText}</p>
 
-                <div role="group" aria-label={copy.filterLabel} className={styles.filters}>
+                <div role="group" aria-label={content.filterSkillsLabel} className={styles.filters}>
                     <Pill size="large" pressed={!filter} onClick={() => pickFilter(null)}>
-                        {copy.all}
+                        {content.allFilterLabel}
                     </Pill>
                     {usedSkills.map((skill, i) => (
                         <Pill
@@ -76,7 +73,7 @@ export default function ProjectsPage({ content, projects, skills, locale, initia
                         ))}
                     </ul>
                 ) : (
-                    <p className={styles.empty}>{copy.empty}</p>
+                    <p className={styles.empty}>{content.emptyFilterMessage}</p>
                 )}
             </div>
         </Layout>
@@ -94,6 +91,6 @@ export async function getServerSideProps(context) {
     ]);
     cachePage(res);
     return {
-        props: { content, projects, skills, locale, initialFilter: readFilter(query.filter) },
+        props: { content, projects, skills, initialFilter: readFilter(query.filter) },
     };
 }

@@ -7,7 +7,6 @@ import Pill from '../components/pill/pill';
 import Polaroid from '../components/polaroid/polaroid';
 import { HighlightLastWord } from '../components/highlight/highlight';
 import { getPage, getAllEntries } from '../lib/api';
-import { getCopy, SITE_REPO_URL } from '../lib/copy';
 import { PALE_COLOURS, pick, splitFirstParagraph, contentfulImage } from '../lib/design';
 import { redirectDefaultLocale } from '../lib/redirect-default-locale';
 import { cachePage } from '../lib/cache';
@@ -22,10 +21,12 @@ const HOBBY_STYLES = [
     { tape: 'var(--peach)', well: 'var(--lilac-pale)', tilt: '-1deg' },
 ];
 
-export default function AboutPage({ content, skills, locale }) {
-    const copy = getCopy(locale).about;
+export default function AboutPage({ content, skills }) {
     const photo = content.aboutMeImage?.fields;
     const [lead, story] = splitFirstParagraph(content.aboutMeText);
+    const hobbies = content.hobbies || [];
+    const versions = content.versions || [];
+    const sourceLabel = content.sourceCodeLabel?.fields?.title;
 
     return (
         <Layout layout={content.layout} config={content.meta}>
@@ -73,18 +74,29 @@ export default function AboutPage({ content, skills, locale }) {
                     </div>
                 </section>
 
-                <section className={styles.section}>
-                    <h2 className={styles.sectionTitle}>{copy.hobbiesTitle}</h2>
-                    <ul className={styles.hobbies}>
-                        {copy.hobbies.map((hobby, i) => (
-                            <li key={hobby.text}>
-                                <Polaroid caption={hobby.text} {...pick(HOBBY_STYLES, i)} tapeTilt="-4deg">
-                                    <Icon name={hobby.icon} />
-                                </Polaroid>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+                {hobbies.length > 0 && (
+                    <section className={styles.section}>
+                        <h2 className={styles.sectionTitle}>{content.hobbiesTitle}</h2>
+                        <ul className={styles.hobbies}>
+                            {hobbies.map((hobby, i) => {
+                                const image = hobby.fields.image?.fields;
+                                return (
+                                    <li key={hobby.sys.id}>
+                                        <Polaroid
+                                            caption={hobby.fields.caption}
+                                            src={image ? contentfulImage(image.file?.url, { w: 480, h: 480, fit: 'fill' }) : undefined}
+                                            alt={image?.description || ''}
+                                            {...pick(HOBBY_STYLES, i)}
+                                            tapeTilt="-4deg"
+                                        >
+                                            <Icon name={hobby.fields.icon} />
+                                        </Polaroid>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
+                )}
 
                 {content.aboutThisWebsiteTitle && (
                     <section className={styles.section}>
@@ -93,25 +105,29 @@ export default function AboutPage({ content, skills, locale }) {
                             {content.aboutThisWebsiteText && (
                                 <ReactMarkdown className={styles.markdown} source={content.aboutThisWebsiteText} renderers={markdownRenderers} />
                             )}
-                            <ol className={styles.timeline}>
-                                {copy.timeline.map((item, i) => {
-                                    const isCurrent = i === copy.timeline.length - 1;
-                                    return (
-                                        <li
-                                            key={item.version}
-                                            className={classnames(styles.version, isCurrent && 'tilt', isCurrent && styles.currentVersion)}
-                                            style={isCurrent ? { '--tilt': '-0.5deg' } : undefined}
-                                        >
-                                            <span className={styles.versionNumber}>{item.version}</span>
-                                            <span className={styles.versionText}>{item.text}</span>
-                                        </li>
-                                    );
-                                })}
-                            </ol>
-                            <Button href={SITE_REPO_URL} label={copy.sourceButton} className={styles.repoButton}>
-                                <Icon name="github-line" className={styles.buttonIcon} />
-                                {copy.sourceButton}
-                            </Button>
+                            {versions.length > 0 && (
+                                <ol className={styles.timeline}>
+                                    {versions.map((item, i) => {
+                                        const isCurrent = i === versions.length - 1;
+                                        return (
+                                            <li
+                                                key={item.sys.id}
+                                                className={classnames(styles.version, isCurrent && 'tilt', isCurrent && styles.currentVersion)}
+                                                style={isCurrent ? { '--tilt': '-0.5deg' } : undefined}
+                                            >
+                                                <span className={styles.versionNumber}>{item.fields.version}</span>
+                                                <span className={styles.versionText}>{item.fields.text}</span>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
+                            )}
+                            {sourceLabel && content.sourceCodeUrl && (
+                                <Button href={content.sourceCodeUrl} label={sourceLabel} className={styles.repoButton}>
+                                    <Icon name="github-line" className={styles.buttonIcon} />
+                                    {sourceLabel}
+                                </Button>
+                            )}
                         </div>
                     </section>
                 )}
@@ -130,6 +146,6 @@ export async function getServerSideProps(context) {
     ]);
     cachePage(res);
     return {
-        props: { content, skills, locale },
+        props: { content, skills },
     };
 }

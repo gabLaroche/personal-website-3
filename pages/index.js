@@ -9,7 +9,6 @@ import Highlight from '../components/highlight/highlight';
 import Svg from '../components/svg/svg';
 import Icon from '../components/icon/icon';
 import { getPage } from '../lib/api';
-import { getCopy } from '../lib/copy';
 import { PALE_COLOURS, pick, contentfulImage } from '../lib/design';
 import { redirectDefaultLocale } from '../lib/redirect-default-locale';
 import { cachePage } from '../lib/cache';
@@ -45,8 +44,7 @@ function heroRenderers(trailing) {
     return { ...inline, strong: AccentHighlight };
 }
 
-function Home({ content, locale }) {
-    const copy = getCopy(locale).home;
+function Home({ content }) {
     const avatar = content.avatar?.fields;
     const title = heroTitle(content.title);
 
@@ -57,19 +55,19 @@ function Home({ content, locale }) {
                     <h1 className={styles.title}>
                         <ReactMarkdown source={title.markdown} renderers={heroRenderers(title.trailing)} />
                     </h1>
-                    <p className={styles.lead}>{copy.heroLead}</p>
+                    <p className={styles.lead}>{content.heroLead}</p>
                 </div>
                 <div className={styles.heroPortrait}>
                     <Polaroid
                         src={contentfulImage(avatar?.file?.url, { w: 600, h: 700, fit: 'fill', f: 'face' })}
-                        alt={avatar?.description || copy.portraitAlt}
+                        alt={avatar?.description || content.layout?.fields?.menu?.fields?.siteName || ''}
                         tilt="2deg"
                         layers={[
                             { colour: 'var(--lilac-pale)', tilt: '7deg' },
                             { colour: 'var(--mint)', tilt: '-4deg' },
                         ]}
                     >
-                        <span className={styles.sticker}>{copy.sticker}</span>
+                        {content.locationSticker && <span className={styles.sticker}>{content.locationSticker}</span>}
                         <Icon name="bug-fill" className={styles.heroBug} />
                     </Polaroid>
                 </div>
@@ -91,9 +89,9 @@ function Home({ content, locale }) {
 
             <section className={styles.about}>
                 <Svg name="smiley" className={styles.smiley} />
-                <h2 className={styles.sectionTitle}>{copy.aboutTitle}</h2>
+                <h2 className={styles.sectionTitle}>{content.aboutTitle}</h2>
                 <div className={styles.aboutBody}>
-                    <p className={styles.aboutIntro}>{copy.aboutIntro}</p>
+                    <p className={styles.aboutIntro}>{content.aboutIntro}</p>
                     <div className={styles.skills}>
                         <h3 className={styles.skillsTitle}>{content.skillsTitle}</h3>
                         <ul className={styles.pills}>
@@ -111,7 +109,7 @@ function Home({ content, locale }) {
                         </ul>
                         {content.skillUpsell && <p className={styles.hint}>{content.skillUpsell}</p>}
                     </div>
-                    <p className={styles.hobbies}>{copy.hobbies}</p>
+                    {content.hobbiesText && <p className={styles.hobbies}>{content.hobbiesText}</p>}
                     {content.aboutMeText && (
                         <ReactMarkdown className={styles.aboutLink} source={content.aboutMeText} renderers={markdownRenderers} />
                     )}
@@ -128,7 +126,7 @@ export async function getServerSideProps(context) {
     const content = await getPage('homepage', locale);
     cachePage(res);
     return {
-        props: { content, locale },
+        props: { content },
     };
 }
 

@@ -4,9 +4,6 @@ import LocalLink from '../local-link/local-link';
 import styles from './pill.module.css';
 import ExternalLink from '../external-link/external-link';
 
-// Coloured pill. Renders a link when `href` is set, a toggle button when
-// `onClick` is set, and a static tag otherwise. `size="large"` is the 44px
-// skill/filter pill, the default is the smaller tag.
 export default function Pill({ children, colour = 'var(--surface)', href, external, onClick, pressed, size, className }) {
     const classes = classnames(styles.pill, size && styles[size], pressed && styles.pressed, className);
     const interactive = classnames('pill', 'pop', classes);

@@ -2,9 +2,6 @@ import React from 'react';
 import classnames from 'classnames';
 import styles from './polaroid.module.css';
 
-// White frame with a thick bottom margin and a strip of tape on top.
-// `layers` adds tilted coloured cards behind it (portrait style);
-// `caption` turns it into the small hobby polaroid.
 export default function Polaroid({
     src,
     alt = '',

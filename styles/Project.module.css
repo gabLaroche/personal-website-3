@@ -21,6 +21,13 @@
   overflow-wrap: anywhere;
 }
 
+.summary {
+  max-width: 760px;
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -145,6 +152,15 @@
 .asideTitle {
   font-size: 20px;
   font-weight: 700;
+}
+
+.typeGroup {
+  gap: 8px;
+}
+
+.typeText {
+  font-size: 16px;
+  color: var(--muted);
 }
 
 .tags {

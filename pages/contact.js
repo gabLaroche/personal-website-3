@@ -6,15 +6,13 @@ import Button from '../components/button/button';
 import Pill from '../components/pill/pill';
 import { HighlightLastWord } from '../components/highlight/highlight';
 import { getPage } from '../lib/api';
-import { getCopy } from '../lib/copy';
 import { PALE_COLOURS, pick } from '../lib/design';
 import { redirectDefaultLocale } from '../lib/redirect-default-locale';
 import { cachePage } from '../lib/cache';
 import styles from '../styles/Contact.module.css';
 import Icon, { socialIconName } from '../components/icon/icon';
 
-export default function ContactPage({ content, locale }) {
-    const copy = getCopy(locale).contact;
+export default function ContactPage({ content }) {
     const statusRef = useRef(null);
     const nameRef = useRef(null);
     const [name, setName] = useState('');
@@ -55,10 +53,10 @@ export default function ContactPage({ content, locale }) {
             <div className={styles.page}>
                 <div className={styles.intro}>
                     <h1 className={styles.title}><HighlightLastWord text={content.title} /></h1>
-                    <p className={styles.lead}>{copy.intro}</p>
+                    {content.intro && <p className={styles.lead}>{content.intro}</p>}
                     {socialLinks.length > 0 && (
                         <div className={styles.social}>
-                            <p className={styles.findMe}>{copy.findMe}</p>
+                            {content.socialLabel && <p className={styles.findMe}>{content.socialLabel}</p>}
                             <ul className={styles.socialList}>
                                 {socialLinks.map((link, i) => (
                                     <li key={link.sys.id}>
@@ -79,8 +77,8 @@ export default function ContactPage({ content, locale }) {
                         {status === 'sent' ? (
                             <div className={styles.sent} role="status" tabIndex={-1} ref={statusRef}>
                                 <h2 className={styles.sentTitle}>{content.success}</h2>
-                                <p className={styles.sentText}>{copy.sentText}</p>
-                                <Button label={copy.sendAnother} onClick={sendAnother} className={styles.submit} />
+                                {content.successText && <p className={styles.sentText}>{content.successText}</p>}
+                                <Button label={content.sendAnotherButton?.fields?.title} onClick={sendAnother} className={styles.submit} />
                             </div>
                         ) : (
                             <form className={styles.form} onSubmit={sendForm}>
@@ -162,6 +160,6 @@ export async function getServerSideProps(context) {
     const content = await getPage('contactPage', locale);
     cachePage(res);
     return {
-        props: { content, locale },
+        props: { content },
     };
 }

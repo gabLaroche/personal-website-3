@@ -32,7 +32,6 @@
 }
 
 :root {
-  /* Colour */
   --ink: #12211E;
   --muted: #3D524D;
   --page: #FBFBF7;
@@ -52,7 +51,6 @@
   --butter-pale: #FFF3C9;
   --footer-text: #A9BDB7;
 
-  /* Type */
   --font: 'Excon', system-ui, sans-serif;
   --h1: clamp(44px, 5.6vw, 72px);
   --h1-home: clamp(44px, 6.4vw, 84px);
@@ -60,7 +58,6 @@
   --h2: clamp(32px, 3.6vw, 44px);
   --h2-home: clamp(36px, 4.4vw, 56px);
 
-  /* Depth: hard offset shadows, no blur */
   --shadow-pill: 3px 3px 0 var(--ink);
   --shadow-menu: 4px 4px 0 var(--ink);
   --shadow-button: 5px 5px 0 var(--ink);
@@ -75,7 +72,6 @@
   /* Tilts are multiplied by this so phones get calmer angles */
   --tilt-scale: 1;
 
-  /* Spacing */
   --max-width: 1200px;
   --gutter: 32px;
   --section-gap: 112px;
@@ -150,7 +146,6 @@ button {
   transform: rotate(calc(var(--tilt, 0deg) * var(--tilt-scale)));
 }
 
-/* Hover lift for every card-like, interactive element */
 .pop {
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }

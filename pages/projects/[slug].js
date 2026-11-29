@@ -8,7 +8,6 @@ import BrowserFrame from '../../components/browser-frame/browser-frame';
 import Highlight from '../../components/highlight/highlight';
 import Icon from '../../components/icon/icon';
 import { getProject } from '../../lib/api';
-import { getCopy } from '../../lib/copy';
 import { PALE_COLOURS, TILE_TILTS, pick, prettyUrl, contentfulImage } from '../../lib/design';
 import { redirectDefaultLocale } from '../../lib/redirect-default-locale';
 import { cachePage } from '../../lib/cache';
@@ -16,8 +15,9 @@ import styles from '../../styles/Project.module.css';
 import { markdownRenderers } from '../../lib/markdown';
 import ExternalLink from '../../components/external-link/external-link';
 
-function Project({ project, locale }) {
-    const copy = getCopy(locale).project;
+const labelText = label => label?.fields?.title;
+
+function Project({ project }) {
     const image = project.mainImage?.fields?.file?.url;
     const demoLabel = project.demoLabel?.fields?.title;
     const sourceLabel = project.sourceCodeLabel?.fields?.title;
@@ -29,8 +29,9 @@ function Project({ project, locale }) {
         <Layout layout={project.layout} config={project.meta}>
             <div className={styles.page}>
                 <div className={styles.intro}>
-                    <Button href="/projects" label={copy.back} size="small" className={styles.back} />
+                    <Button href="/projects" label={labelText(project.backLabel)} size="small" className={styles.back} />
                     <h1 className={styles.title}><Highlight>{project.title}</Highlight></h1>
+                    {project.summary && <p className={styles.summary}>{project.summary}</p>}
                     {(hasDemo || hasSource) && (
                         <div className={styles.actions}>
                             {hasDemo && <Button href={project.demoUrl} label={demoLabel} variant="dark" />}
@@ -50,13 +51,13 @@ function Project({ project, locale }) {
                     <article className={styles.story}>
                         {project.description && (
                             <>
-                                <h2 className={styles.sectionTitle}>{copy.story}</h2>
+                                <h2 className={styles.sectionTitle}>{labelText(project.storyLabel)}</h2>
                                 <ReactMarkdown className={styles.markdown} source={project.description} renderers={markdownRenderers} />
                             </>
                         )}
                         {features.length > 0 && (
                             <>
-                                <h2 className={classnames(styles.sectionTitle, styles.featuresTitle)}>{copy.features}</h2>
+                                <h2 className={classnames(styles.sectionTitle, styles.featuresTitle)}>{labelText(project.featuresLabel)}</h2>
                                 <ul className={styles.features}>
                                     {features.map((section, i) => (
                                         <li
@@ -89,9 +90,15 @@ function Project({ project, locale }) {
                                     </ul>
                                 </div>
                             )}
+                            {project.type && labelText(project.typeLabel) && (
+                                <div className={classnames(styles.asideGroup, styles.typeGroup)}>
+                                    <h2 className={styles.asideTitle}>{labelText(project.typeLabel)}</h2>
+                                    <p className={styles.typeText}>{project.type}</p>
+                                </div>
+                            )}
                             {(project.demoUrl || project.sourceCodeUrl) && (
                                 <div className={styles.asideGroup}>
-                                    <h2 className={styles.asideTitle}>{copy.links}</h2>
+                                    <h2 className={styles.asideTitle}>{labelText(project.linksLabel)}</h2>
                                     <ul className={styles.links}>
                                         {project.demoUrl && <li><ExternalLink href={project.demoUrl}>{prettyUrl(project.demoUrl)}</ExternalLink></li>}
                                         {project.sourceCodeUrl && <li><ExternalLink href={project.sourceCodeUrl}>{prettyUrl(project.sourceCodeUrl)}</ExternalLink></li>}
@@ -117,6 +124,6 @@ export async function getServerSideProps(context) {
     cachePage(res);
 
     return {
-        props: { project, locale },
+        props: { project },
     };
 }

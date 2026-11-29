@@ -2,7 +2,7 @@ import React from 'react';
 import classnames from 'classnames';
 import { useRouter } from 'next/router';
 import LocalLink from '../local-link/local-link';
-import { getCopy, normalizeLocale } from '../../lib/copy';
+import { normalizeLocale, FALLBACK_SITE_NAME } from '../../lib/copy';
 import styles from './header.module.css';
 
 function Header({ mainNavigation }) {
@@ -27,9 +27,9 @@ function Header({ mainNavigation }) {
     return (
         <header className={styles.header}>
             <LocalLink href="/">
-                <a className={styles.name}>Gabriel Laroche</a>
+                <a className={styles.name}>{fields.siteName || FALLBACK_SITE_NAME}</a>
             </LocalLink>
-            <nav aria-label={getCopy(locale).common.mainNav} className={styles.menu}>
+            <nav aria-label={fields.navigationLabel} className={styles.menu}>
                 {fields.navigation?.map((link, i) => {
                     const { url, title } = link.fields;
                     const current = isCurrent(url);

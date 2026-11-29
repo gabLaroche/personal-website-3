@@ -2,7 +2,6 @@ import React from 'react';
 
 export default function Svg({name, className, fillColour = '#12211E'}) {
     switch (name) {
-        // Redesign decor (from design/pages/*.dc.html)
         case 'squiggle':
             return (
                 <svg className={className} aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none">
