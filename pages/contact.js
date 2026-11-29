@@ -1,26 +1,27 @@
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
-import Layout from '../components/layout/layout';
-import styles from '../styles/Contact.module.css';
-import Button from '../components/button/button';
 import classnames from 'classnames';
+import Layout from '../components/layout/layout';
+import Button from '../components/button/button';
+import Pill from '../components/pill/pill';
+import { HighlightLastWord } from '../components/highlight/highlight';
 import { getPage } from '../lib/api';
+import { PALE_COLOURS, pick } from '../lib/design';
 import { redirectDefaultLocale } from '../lib/redirect-default-locale';
+import { cachePage } from '../lib/cache';
+import styles from '../styles/Contact.module.css';
+import Icon, { socialIconName } from '../components/icon/icon';
 
 export default function ContactPage({ content }) {
-    const formRef = useRef(null);
+    const statusRef = useRef(null);
+    const nameRef = useRef(null);
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [text, setText] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [isSuccessful, setIsSuccessful] = useState(false);
-    const [isErroneous, setIsErroneous] = useState(false);
-
-    const close = () => {
-        setIsSuccessful(false);
-        setIsErroneous(false);
-        formRef.current.reset();
-    }
+    const [website, setWebsite] = useState(''); // honeypot, see pages/api/contact.js
+    const [status, setStatus] = useState('idle'); // idle | loading | sent | error
+    const socialLinks = content.layout?.fields?.footer?.fields?.socialMediaLinks || [];
+    const isLoading = status === 'loading';
 
     const sendForm = (event) => {
         event.preventDefault();
@@ -28,153 +29,137 @@ export default function ContactPage({ content }) {
         if (name === '' || email === '' || text === '' || isLoading) {
             return;
         }
-        setIsLoading(true);
+        setStatus('loading');
 
-        axios.post('/api/contact', {
-            name: name,
-            email: email,
-            text: text,
-        }).then(() => {
-            setIsSuccessful(true);
-            setIsErroneous(false);
-        }).catch(() => {
-            setIsErroneous(true);
-            setIsSuccessful(false);
-        }).finally(() => {
-            setIsLoading(false);
-            window.setTimeout(() => {
-                close();
-            }, 3500);
-        })
-    }
+        axios.post('/api/contact', { name, email, text, website })
+            .then(() => {
+                setStatus('sent');
+                setName('');
+                setEmail('');
+                setText('');
+                window.requestAnimationFrame(() => statusRef.current?.focus());
+            })
+            .catch(() => setStatus('error'));
+    };
+
+    // The sent message (and its button) unmounts, so put focus back on the form.
+    const sendAnother = () => {
+        setStatus('idle');
+        window.requestAnimationFrame(() => nameRef.current?.focus());
+    };
 
     return (
         <Layout layout={content.layout} config={content.meta}>
-            { (isLoading || isSuccessful || isErroneous) &&
-                <div className={styles.overlay}>
-                    <span className={styles.icon}>
-                        { (isSuccessful || isErroneous) &&
-                            <button
-                                className={styles.close}
-                                onClick={close}
-                            >
-                                <i
-                                    aria-hidden={true}
-                                    className={classnames('fas fa-times', styles.closeIcon)}
-                                />
-                            </button>
-                        }
-
-                        { isLoading &&
-                            <>
-                                <i
-                                    aria-hidden={true}
-                                    className={classnames('fas fa-circle-notch', styles.spin)}
-                                />
-
-                                <span>{content.loading}</span>
-                            </>
-                        }
-                        { isSuccessful &&
-                            <>
-                                <i
-                                    aria-hidden={true}
-                                    className={classnames('fas fa-check-circle', styles.success)}
-                                />
-
-                                <span>{content.success}</span>
-                            </>
-                        }
-                        { isErroneous &&
-                            <>
-                                <i
-                                    aria-hidden={true}
-                                    className={classnames('fas fa-exclamation-circle', styles.error)}
-                                />
-
-                                <span>{content.error}</span>
-                            </>
-                        }
-                    </span>
-                </div>
-            }
-
-            <h1 className={styles.title}>{content.title}</h1>
-
-            <form
-                className={styles.form}
-                onSubmit={sendForm}
-                ref={formRef}
-            >
-                <div className={styles.fieldGroup}>
-                    <label
-                        className={styles.label}
-                        htmlFor="name"
-                    >
-                        {content.nameField.fields.title}
-                    </label>
-
-                    <input
-                        className={styles.field}
-                        type="text"
-                        id="name"
-                        name="name"
-                        required={true}
-                        onChange={event => setName(event.target.value)}
-                    />
+            <div className={styles.page}>
+                <div className={styles.intro}>
+                    <h1 className={styles.title}><HighlightLastWord text={content.title} /></h1>
+                    {content.intro && <p className={styles.lead}>{content.intro}</p>}
+                    {socialLinks.length > 0 && (
+                        <div className={styles.social}>
+                            {content.socialLabel && <p className={styles.findMe}>{content.socialLabel}</p>}
+                            <ul className={styles.socialList}>
+                                {socialLinks.map((link, i) => (
+                                    <li key={link.sys.id}>
+                                        <Pill href={link.fields.url} external size="large" colour={pick(PALE_COLOURS, i * 3)} className={styles.socialPill}>
+                                            <Icon name={socialIconName(link)} />
+                                            {link.fields.title}
+                                        </Pill>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                 </div>
 
-                <div className={styles.fieldGroup}>
-                    <label
-                        className={styles.label}
-                        htmlFor="email"
-                    >
-                        {content.emailField.fields.title}
-                    </label>
-
-                    <input
-                        className={styles.field}
-                        type="email"
-                        id="email"
-                        name="email"
-                        required={true}
-                        onChange={event => setEmail(event.target.value)}
-                    />
+                <div className={styles.formArea}>
+                    <div className={classnames('tilt', styles.layer)} style={{ '--tilt': '2deg' }} aria-hidden="true" />
+                    <div className={classnames('tilt', styles.card)} style={{ '--tilt': '-0.5deg' }}>
+                        {status === 'sent' ? (
+                            <div className={styles.sent} role="status" tabIndex={-1} ref={statusRef}>
+                                <h2 className={styles.sentTitle}>{content.success}</h2>
+                                {content.successText && <p className={styles.sentText}>{content.successText}</p>}
+                                <Button label={content.sendAnotherButton?.fields?.title} onClick={sendAnother} className={styles.submit} />
+                            </div>
+                        ) : (
+                            <form className={styles.form} onSubmit={sendForm}>
+                                <div className={styles.row}>
+                                    <label className={classnames(styles.label, styles.half)}>
+                                        {content.nameField?.fields?.title}
+                                        <input
+                                            className={styles.field}
+                                            type="text"
+                                            name="name"
+                                            ref={nameRef}
+                                            autoComplete="name"
+                                            required
+                                            value={name}
+                                            onChange={event => setName(event.target.value)}
+                                        />
+                                    </label>
+                                    <label className={classnames(styles.label, styles.half)}>
+                                        {content.emailField?.fields?.title}
+                                        <input
+                                            className={styles.field}
+                                            type="email"
+                                            name="email"
+                                            autoComplete="email"
+                                            required
+                                            value={email}
+                                            onChange={event => setEmail(event.target.value)}
+                                        />
+                                    </label>
+                                </div>
+                                <div className={styles.honeypot} aria-hidden="true">
+                                    <input
+                                        type="text"
+                                        name="website"
+                                        tabIndex={-1}
+                                        autoComplete="off"
+                                        value={website}
+                                        onChange={event => setWebsite(event.target.value)}
+                                    />
+                                </div>
+                                <label className={styles.label}>
+                                    {content.messageField?.fields?.title}
+                                    <textarea
+                                        className={classnames(styles.field, styles.textarea)}
+                                        name="message"
+                                        rows={5}
+                                        required
+                                        value={text}
+                                        onChange={event => setText(event.target.value)}
+                                    />
+                                </label>
+                                {status === 'error' && (
+                                    <p className={styles.error} role="alert">
+                                        <Icon name="error-warning-line" className={styles.errorIcon} />
+                                        {content.error}
+                                    </p>
+                                )}
+                                <Button
+                                    type="submit"
+                                    variant="dark"
+                                    disabled={isLoading}
+                                    label={isLoading ? content.loading : content.sendFormButton?.fields?.title}
+                                    className={styles.submit}
+                                />
+                            </form>
+                        )}
+                    </div>
+                    <Icon name="bug-fill" className={styles.bug} />
                 </div>
-
-                <div className={styles.fieldGroup}>
-                    <label
-                        className={styles.label}
-                        htmlFor="message"
-                    >
-                        {content.messageField.fields.title}
-                    </label>
-
-                    <textarea
-                        className={styles.textarea}
-                        id="message"
-                        name="message"
-                        required={true}
-                        onChange={event => setText(event.target.value)}
-                    />
-                </div>
-
-                <Button
-                    label={content.sendFormButton.fields.title}
-                    type="submit"
-                    disabled={isLoading}
-                />
-            </form>
+            </div>
         </Layout>
-    )
-};
+    );
+}
 
 export async function getServerSideProps(context) {
     const redirect = redirectDefaultLocale(context);
     if (redirect) return redirect;
-    const { locale } = context;
+    const { locale, res } = context;
     const content = await getPage('contactPage', locale);
+    cachePage(res);
     return {
         props: { content },
-    }
+    };
 }

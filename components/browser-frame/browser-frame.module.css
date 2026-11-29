@@ -1,0 +1,63 @@
+.frame {
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.small {
+  border: var(--border);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+}
+
+.large {
+  position: relative;
+  border: var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-big);
+}
+
+.bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: var(--border);
+}
+
+.large .bar {
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--mint);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+}
+
+.large .dot {
+  width: 12px;
+  height: 12px;
+}
+
+.well {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  background: var(--well);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.large .well {
+  height: clamp(240px, 42vw, 520px);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}

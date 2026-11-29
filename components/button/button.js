@@ -2,29 +2,37 @@ import React from 'react';
 import classnames from 'classnames';
 import styles from './button.module.css';
 import LocalLink from '../local-link/local-link';
+import ExternalLink from '../external-link/external-link';
 
-export default function Button({href, label, onClick, disabled, type = 'button'}) {
-  return (
-    <>
-      {href ? (
-        <LocalLink href={href}>
-          <a className={classnames('custom-link', styles.button)}>
-            <span>{label}</span>
-            <span aria-hidden={'true'}>{label}</span>
-          </a>
-        </LocalLink>
-      ) : (
-        <button
-            type={type}
-            onClick={onClick}
-            className={styles.button}
-            disabled={disabled}
-            aria-disabled={disabled}
-        >
-          <span>{label}</span>
-          <span aria-hidden={'true'}>{label}</span>
+export default function Button({
+    href,
+    label,
+    children,
+    onClick,
+    disabled,
+    type = 'button',
+    variant = 'light',
+    size,
+    className,
+}) {
+    const classes = classnames('pop', styles.button, styles[variant], size && styles[size], className);
+    const content = children || label;
+
+    if (href && /^(https?:|mailto:)/.test(href)) {
+        return <ExternalLink href={href} className={classes}>{content}</ExternalLink>;
+    }
+
+    if (href) {
+        return (
+            <LocalLink href={href}>
+                <a className={classes}>{content}</a>
+            </LocalLink>
+        );
+    }
+
+    return (
+        <button type={type} onClick={onClick} className={classes} disabled={disabled} aria-disabled={disabled}>
+            {content}
         </button>
-      )}
-    </>
-  )
+    );
 }

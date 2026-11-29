@@ -1,61 +1,201 @@
-.container {
-  max-width: var(--max-width-desktop);
-  margin: 0 auto;
-  padding: 0 20px;
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.back {
+  align-self: flex-start;
 }
 
 .title {
-  text-align: center;
+  font-weight: 900;
+  font-size: var(--h1-project);
+  line-height: 1;
+  overflow-wrap: anywhere;
 }
 
-.grid img {
-  display: block;
-  margin: 0 auto;
+.summary {
+  max-width: 760px;
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.screenshot {
+  position: relative;
+  padding: 12px;
+}
+
+.layer {
+  position: absolute;
+  inset: 12px;
+  border: var(--border);
+  border-radius: 28px;
+}
+
+.bug {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  top: -14px;
+  right: 60px;
+  transform: rotate(24deg);
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 56px 80px;
+}
+
+.story {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.sectionTitle {
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.featuresTitle {
+  margin-top: 24px;
+}
+
+.markdown {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol {
+  margin: 0;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border: var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-tile);
+}
+
+.featureTitle {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.featureText p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.aside {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.asideCard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  border: var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-aside);
+}
+
+.asideGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.asideTitle {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.typeGroup {
+  gap: 8px;
+}
+
+.typeText {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .links {
-    display: flex;
-    justify-content: center;
-    margin: 20px 0;
+  margin: -8px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.links a:first-child {
-    margin-right: 40px;
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
 }
 
-.section:last-child {
-  text-align: center;
-}
-
-@media (min-width: 768px) {
-  .section {
-    margin: 35px 0;
+@media (max-width: 640px) {
+  .page {
+    gap: 48px;
   }
 
-  .section:not(:last-child) {
-    display: flex;
-    justify-content: space-between;
+  .sectionTitle {
+    font-size: 30px;
   }
 
-  .section:not(:last-child) > div, .section:not(:last-child) > img {
-    width: calc(50% - 35px);
-  }
-
-  .section:nth-child(2n) > div {
-    margin-left: auto;
-  }
-
-  .section:last-child {
-    width: 50%;
-    margin-left: auto;
-    margin-right: auto;
-  }
-}
-
-@media (min-width: 1024px) {
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-gap: 70px;
+  .bug {
+    right: 24px;
   }
 }
