@@ -11,7 +11,20 @@ module.exports = async (req, res) => {
         return res.status(405).send('Method not allowed');
     }
 
-    const { name, email, text } = req.body || {};
+    // Only accept JSON. A JSON POST from another site needs a CORS preflight,
+    // which this route never approves, so other sites can't submit to it with
+    // a plain HTML form.
+    if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
+        return res.status(415).send('Unsupported media type');
+    }
+
+    const { name, email, text, website } = req.body || {};
+
+    // Honeypot: `website` is hidden from people, so only bots fill it in.
+    // Pretend it worked so they don't retry.
+    if (website) {
+        return res.status(200).send('success');
+    }
 
     if (!name || !email || !text) {
         return res.status(400).send('Missing fields');

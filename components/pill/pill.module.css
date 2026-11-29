@@ -1,0 +1,38 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border: var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-pill);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+a.pill:hover {
+  color: var(--ink);
+}
+
+button.pill {
+  cursor: pointer;
+}
+
+.large {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 17px;
+}
+
+.pressed {
+  background: var(--ink);
+  transform: rotate(-2deg);
+}
+
+.pressed,
+.pressed:hover {
+  color: #FFFFFF;
+}

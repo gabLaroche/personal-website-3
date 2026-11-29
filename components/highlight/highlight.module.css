@@ -1,0 +1,20 @@
+.highlight {
+  position: relative;
+  display: inline-block;
+  /* Own stacking context, so the squiggle's z-index: -1 puts it behind the
+     letters (descenders like "p" stay visible) but not behind the page. */
+  isolation: isolate;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.squiggle {
+  position: absolute;
+  left: 0;
+  bottom: -10px;
+  width: 100%;
+  height: 18px;
+  z-index: -1;
+}

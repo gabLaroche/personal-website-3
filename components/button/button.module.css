@@ -1,63 +1,47 @@
 .button {
-    padding: 10px 20px;
-    cursor: pointer;
-    border: 2px solid var(--primary-colour);
-    color: var(--primary-colour);
-    background-color: transparent;
-    position: relative;
-    overflow: hidden;
-    display: inline-block;
-    font-size: 1.125rem;
-    border-radius: 30px;
-    box-shadow: var(--default-box-shadow);
-    transition: color var(--transition-timing) var(--transition-easing);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: var(--border);
+  border-radius: 999px;
+  font-family: var(--font);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.button:hover, .button:focus, .button:active {
-    color: white;
+.light {
+  background: var(--surface);
+  box-shadow: var(--shadow-button);
 }
 
-.button:disabled {
-    cursor: default;
-    pointer-events: none;
-    opacity: 0.5;
+.light,
+.light:hover {
+  color: var(--ink);
 }
 
-.button::before {
-    background: var(--tertiary-colour);
-}
-.button::after {
-    background: var(--primary-colour);
+.dark {
+  background: var(--ink);
+  box-shadow: var(--shadow-button-dark);
 }
 
-.button span:first-child {
-    z-index: 1;
-    position: absolute;
+.dark,
+.dark:hover {
+  color: #FFFFFF;
 }
 
-.button span:last-child {
-    pointer-events: none;
-    opacity: 0;
+.small {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+  box-shadow: var(--shadow-pill);
 }
 
-.button::before,
-.button::after {
-    content: '';
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    bottom: 100%;
-    left: 0;
-    transition: transform 0.3s;
-    transition-timing-function: cubic-bezier(0.75, 0, 0.125, 1);
-}
-.button:hover::before,
-.button:hover::after,
-.button:focus::before,
-.button:focus::after {
-    transform: translateY(100%);
-}
-.button:hover::after,
-.button:focus::after {
-    transition-delay: 0.175s;
+.button[disabled] {
+  cursor: progress;
+  opacity: 0.75;
 }

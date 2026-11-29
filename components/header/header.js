@@ -1,112 +1,69 @@
 import React from 'react';
-import { useState, useEffect } from 'react';
-import throttle from 'lodash.throttle';
-import styles from './header.module.css';
 import classnames from 'classnames';
-import {useRouter} from 'next/router';
+import { useRouter } from 'next/router';
 import LocalLink from '../local-link/local-link';
+import { getCopy, normalizeLocale } from '../../lib/copy';
+import styles from './header.module.css';
 
-function Header({mainNavigation}) {
-    const { locale, locales } = useRouter();
-    const [isMenuOpened, setIsMenuOpened] = useState(false);
-    const [lastScroll, setLastScroll] = useState(0);
+function Header({ mainNavigation }) {
+    const { locale: routerLocale, asPath } = useRouter();
     const fields = mainNavigation?.fields || {};
+    const locale = normalizeLocale(routerLocale);
+    const otherLocale = locale === 'fr' ? 'en' : 'fr';
+    const currentPath = `/${locale}${asPath.split(/[?#]/)[0]}`.replace(/\/$/, '');
 
-    useEffect(() => {
-        setLastScroll(window.pageYOffset);
-        window.addEventListener('resize', handleResize);
-
-        return () => {
-            window.removeEventListener('resize', handleResize);
-        }
-    },[]);
-
-    useEffect(() => {
-        if (isMenuOpened) {
-            document.body.classList.add('noScroll');
-            document.body.style.top = `-${lastScroll}px`;
-            document.body.style.height = `${lastScroll}px`;
-        } else {
-            document.body.classList.remove('noScroll');
-            document.body.style.top = null;
-            document.body.style.height = null;
-            window.scrollTo(0, lastScroll);
-        }
-    }, [isMenuOpened]);
-
-    useEffect(() => {
-        window.addEventListener('scroll', handleScroll);
-
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-        }
-    }, [lastScroll]);
-
-    const handleScroll = throttle(() => {
-        if (!document.body.classList.contains('noScroll')) {
-            setLastScroll(window.pageYOffset);
-        }
-    }, 100);
-
-    const handleResize = throttle(() => {
-        if (window.matchMedia('(min-width: 768px)') && isMenuOpened) {
-            setIsMenuOpened(false);
-        }
-    })
+    const isCurrent = (url = '') => {
+        const target = url.replace(/\/$/, '');
+        return currentPath === target || currentPath.startsWith(`${target}/`);
+    };
 
     const switchLanguage = () => {
-        const newLang = locales.find(lang => lang !== locale && lang !== 'en-CA');
-        const pathName = window.location.pathname.replace(locale, newLang);
-        window.location.replace(pathName);
-    }
+        const { pathname } = window.location;
+        const prefix = `/${routerLocale}`;
+        const rest = pathname === prefix || pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname;
+        window.location.replace(`/${otherLocale}${rest}`);
+    };
 
     return (
         <header className={styles.header}>
-            <div className={styles.container}>
-                <div className={styles.control}>
-                    <input
-                        type="checkbox"
-                        id="menuIconCheck"
-                        className={styles.checkbox}
-                        checked={isMenuOpened}
-                        onChange={() => setIsMenuOpened(!isMenuOpened)}
-                    />
-                    <label className={styles.icon} htmlFor="menuIconCheck">
-                        <span className={styles.bar} />
-                        <span className={styles.bar} />
-                    </label>
-                </div>
-                <nav className={classnames(styles.navigation, isMenuOpened && styles.isOpen)}>
-                    <LocalLink href='/'>
-                        <a className={classnames(styles.logo, 'custom-link')}>
-                            <img src={'/logo.svg'} />
-                        </a>
-                    </LocalLink>
-                    <ul className={styles.navigationList}>
-                        {fields?.navigation?.map((link, i) => (
-                            <li key={i} className={styles.navigationListItem}>
-                                {link.fields.url.includes('mailto') ? (
-                                    <a href={link.fields.url}>
-                                        {link.fields.title}
-                                    </a>
-                                ) : (
-                                    <LocalLink href={link.fields.url}>
-                                        <a>
-                                            {link.fields.title}
-                                        </a>
-                                    </LocalLink>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                    <div className={styles.switchLangContainer}>
-                        <button className={'link'} onClick={switchLanguage} type='button'>
-                            {fields?.switchLanguageLabel}
-                        </button>
-                    </div>
-                </nav>
-            </div>
+            <LocalLink href="/">
+                <a className={styles.name}>Gabriel Laroche</a>
+            </LocalLink>
+            <nav aria-label={getCopy(locale).common.mainNav} className={styles.menu}>
+                {fields.navigation?.map((link, i) => {
+                    const { url, title } = link.fields;
+                    const current = isCurrent(url);
+                    const props = {
+                        className: classnames(styles.link, current && styles.current),
+                        'aria-current': current ? 'page' : undefined,
+                    };
+
+                    return url.includes('mailto') ? (
+                        <a key={i} href={url} {...props}>{title}</a>
+                    ) : (
+                        <LocalLink key={i} href={url}>
+                            <a {...props}>{title}</a>
+                        </LocalLink>
+                    );
+                })}
+                {otherLocale && (
+                    <button
+                        type="button"
+                        className={classnames(styles.link, styles.lang)}
+                        onClick={switchLanguage}
+                        lang={otherLocale}
+                        title={fields.switchLanguageLabel}
+                    >
+                        {otherLocale.toUpperCase()}
+                        {/* The accessible name must contain the visible "FR"/"EN" (WCAG 2.5.3). */}
+                        {fields.switchLanguageLabel && (
+                            <span className="visually-hidden"> – {fields.switchLanguageLabel}</span>
+                        )}
+                    </button>
+                )}
+            </nav>
         </header>
-    )
+    );
 }
-export default Header
+
+export default Header;

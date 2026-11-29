@@ -1,43 +1,95 @@
-@import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&display=swap');
+/* Excon is the only typeface on the site (self-hosted, ITF Free Font License). */
+@font-face {
+  font-family: 'Excon';
+  src: url('/fonts/Excon-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Excon';
+  src: url('/fonts/Excon-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Excon';
+  src: url('/fonts/Excon-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Excon';
+  src: url('/fonts/Excon-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --primary-colour: #272343;
-  --secondary-colour: #DEFFF9;
-  --tertiary-colour: #FFD803;
-  --off-white: #FFFFFE;
+  /* Colour */
+  --ink: #12211E;
+  --muted: #3D524D;
+  --page: #FBFBF7;
+  --dot: #D5DDD9;
+  --surface: #FFFFFF;
+  --well: #E8ECEA;
+  --accent: #0B6E5F;
+  --accent-hover: #084B41;
+  --mint: #DEFFF9;
+  --mint-bright: #7FE3CF;
+  --yellow: #FFD66B;
+  --peach: #FF9F7A;
+  --peach-pale: #FFE9DC;
+  --pink-pale: #FFE4EC;
+  --lilac-pale: #ECE8FF;
+  --blue-pale: #E3F0FF;
+  --butter-pale: #FFF3C9;
+  --footer-text: #A9BDB7;
 
-  --font-family-heading: 'Playfair Display', serif;
-  --font-family-body: 'Work Sans', sans-serif;
+  /* Type */
+  --font: 'Excon', system-ui, sans-serif;
+  --h1: clamp(44px, 5.6vw, 72px);
+  --h1-home: clamp(44px, 6.4vw, 84px);
+  --h1-project: clamp(48px, 6.4vw, 88px);
+  --h2: clamp(32px, 3.6vw, 44px);
+  --h2-home: clamp(36px, 4.4vw, 56px);
 
-  --font-size-h1: 1.5rem;
-  --font-size-h2: 1.125rem;
-  --font-size-body-small: 1rem;
-  --font-size-body-lg: 1.125rem;
-  --font-size-body-xlg: var(--font-size-body-small);
+  /* Depth: hard offset shadows, no blur */
+  --shadow-pill: 3px 3px 0 var(--ink);
+  --shadow-menu: 4px 4px 0 var(--ink);
+  --shadow-button: 5px 5px 0 var(--ink);
+  --shadow-button-dark: 5px 5px 0 var(--mint-bright);
+  --shadow-tile: 5px 5px 0 var(--ink);
+  --shadow-card: 7px 7px 0 var(--ink);
+  --shadow-aside: 8px 8px 0 var(--ink);
+  --shadow-big: 10px 10px 0 var(--ink);
+  --shadow-hover: 9px 9px 0 var(--ink);
+  --border: 2px solid var(--ink);
 
-  --max-width-desktop: 1440px;
-  --container-padding: 20px;
+  /* Tilts are multiplied by this so phones get calmer angles */
+  --tilt-scale: 1;
 
-  --transition-timing: 0.2s;
-  --transition-easing: ease-in-out;
-  --transition: var(--transition-timing) var(--transition-easing);
-
-  --default-box-shadow: 0 2px 4px rgba(39, 35, 67, 0.1);
-  --default-box-shadow-hover: 0 12px 6px rgba(39, 35, 67, 0.1);
+  /* Spacing */
+  --max-width: 1200px;
+  --gutter: 32px;
+  --section-gap: 112px;
 }
 
-@media screen and (min-width: 768px) {
+@media (max-width: 640px) {
   :root {
-    --font-size-h1: 2rem;
-    --font-size-h2: 1.5rem;
-    --font-size-body-xlg: 1.5rem;
-  }
-}
-
-@media screen and (min-width: 1024px) {
-  :root {
-    --font-size-h1: 4.5rem;
-    --font-size-h2: 2.25rem;
+    --gutter: 20px;
+    --section-gap: 80px;
+    --tilt-scale: 0.5;
+    --shadow-card: 5px 5px 0 var(--ink);
+    --shadow-aside: 6px 6px 0 var(--ink);
+    --shadow-big: 6px 6px 0 var(--ink);
+    --shadow-hover: 7px 7px 0 var(--ink);
   }
 }
 
@@ -49,90 +101,95 @@ html {
   overflow-x: hidden;
 }
 
-html,
 body {
-  min-height: 100vh;
-}
-
-body {
-  color: var(--primary-colour);
-  background: var(--off-white);
-  font-family: var(--font-family-body);
   margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  color: var(--ink);
+  background-color: var(--page);
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-family-heading);
-}
-
-body.noScroll {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  left: 0;
-  right: 0;
-  overflow: visible;
-}
-
-.layout {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-button {
-  background: none;
-  border: none;
-  padding: 0;
   margin: 0;
-  border-radius: 0;
-  cursor: pointer;
-  font-family: var(--font-family-body);
+  font-family: var(--font);
+  letter-spacing: -0.01em;
 }
 
-.layout a:not(.custom-link), .layout a:not(.custom-link):link, .layout .link {
-  text-decoration: none;
-  display: inline-block;
-  position: relative;
-  z-index: 1;
-  font-weight: 700;
-  color: var(--primary-colour);
+p {
+  margin: 0;
 }
 
-.layout a:not(.custom-link):hover::after, .layout a:not(.custom-link):focus::after, .layout a:not(.custom-link):active::after,
-.layout .link:hover::after, .layout .link:focus::after, .layout .link:active::after {
-  height: 1em;
+a {
+  color: var(--accent);
 }
 
-.layout a:not(.custom-link)::after,
-.layout .link::after {
-  content: '';
-  display: block;
-  position: absolute;
-  z-index: -1;
-  bottom: 2px;
-  left: 0;
-  width: 100%;
-  height: 0.3em;
-  padding: 0 0.1em;
-  background: var(--tertiary-colour);
-  transform-origin: bottom;
-  transition: height var(--transition-timing) var(--transition-easing);
-}
-
-h1 {
-  font-size: var(--font-size-h1);
-}
-
-h2 {
-  font-size: var(--font-size-h2);
+a:hover {
+  color: var(--accent-hover);
 }
 
 img {
   max-width: 100%;
-  border-radius: 35px;
+  display: block;
 }
 
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Elements tilted with `style={{ '--tilt': '1deg' }}` */
+.tilt {
+  transform: rotate(calc(var(--tilt, 0deg) * var(--tilt-scale)));
+}
+
+/* Hover lift for every card-like, interactive element */
+.pop {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pop:hover,
+.pop:focus-visible {
+  transform: translate(-3px, -3px) rotate(0deg);
+  box-shadow: var(--shadow-hover);
+}
+
+.pill:hover,
+.pill:focus-visible {
+  transform: translate(-2px, -2px) rotate(-2deg);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* mailgo modal */
 body .m-modal p, body .m-modal span, body .m-modal strong, body .m-modal a {
-  font-family: var(--font-family-body);
+  font-family: var(--font);
 }
