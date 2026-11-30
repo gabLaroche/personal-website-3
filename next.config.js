@@ -1,17 +1,21 @@
 /* eslint-disable */
 
+// Self-hosted Umami, proxied through this origin so ad blockers see first-party
+// requests: the tracker loads from /_m/s.js and, because it posts to `api/send`
+// next to wherever it was loaded from, sends events to /_m/api/send.
+const UMAMI_HOST = 'https://analytics.gabriellaroche.dev';
+
 // Content Security Policy. Everything is served from this origin except:
-// - Umami analytics (script from cloud.umami.is, events to cloud.umami.is or gateway.umami.is)
 // - project screenshots and photos from the Contentful Images API
 // Inline styles are allowed because React `style` props (tilts, colours) need them.
 // Not sent in `next dev`, whose hot reloading relies on eval().
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' https://cloud.umami.is",
+  "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://images.ctfassets.net",
   "font-src 'self'",
-  "connect-src 'self' https://cloud.umami.is https://gateway.umami.is",
+  "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -37,6 +41,13 @@ module.exports = {
   i18n: {
     locales: ['en-CA', 'en', 'fr'],
     defaultLocale: 'en-CA',
+  },
+
+  async rewrites() {
+    return [
+      { source: '/_m/s.js', destination: `${UMAMI_HOST}/script.js` },
+      { source: '/_m/api/send', destination: `${UMAMI_HOST}/api/send` },
+    ]
   },
 
   async redirects() {
