@@ -13,7 +13,7 @@ class MyDocument extends Document {
                     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
                     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
                     <link rel="manifest" href="/site.webmanifest" />
-                    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#013355" />
+                    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#12211e" />
                     <meta name="msapplication-TileColor" content="#defff9" />
                     <meta name="theme-color" content="#defff9" />
                     <script defer src="/_m/s.js" data-website-id="67fafde0-3986-4585-a0d4-84e880229b2c"></script>
